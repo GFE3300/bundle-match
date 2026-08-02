@@ -6,20 +6,33 @@ Telecom pricing is a genuinely combinatorial problem. A single device can be pai
 
 ## Current status
 
-**Day Zero — repository initialized, environment inspected, no application code yet.**
+Laravel application scaffolded with the core domain model in place. Four tables — carriers, devices, plans, and offers — with relationships and seed data.
 
-PHP and Composer are not installed locally. The next step is to set those up and scaffold a Laravel project.
+No API endpoints yet beyond a basic health check.
 
-## Intended direction (provisional)
+## Stack
 
-- **Framework:** Laravel (PHP)
+- **Framework:** Laravel (PHP 8.4)
 - **Database:** MariaDB
 - **Cache / Queue backend:** Redis
-- **Local dev environment:** Laravel Sail (Docker) — not yet configured
-- **API style:** RESTful JSON
+- **Local dev environment:** Laravel Sail (Docker)
+- **API style:** RESTful JSON (planned)
+
+## Getting started
+
+```bash
+# Clone and install
+composer install
+cp .env.example .env
+php artisan key:generate
+
+# Start containers
+./vendor/bin/sail up -d
+
+# Run migrations and seed
+./vendor/bin/sail artisan migrate --seed
+```
+
+## Background
 
 I'm coming from Python and Django. I know what an ORM, a service layer, a migration, and a background job are — I just need to learn how Laravel expresses these concepts. That's the honest starting point.
-
-## Next step
-
-Day One: install PHP and Composer, scaffold the Laravel application, add Sail with MariaDB and Redis, confirm a health check endpoint returns OK.
