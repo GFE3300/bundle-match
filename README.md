@@ -8,7 +8,7 @@ Telecom pricing is a genuinely combinatorial problem. A single device can be pai
 
 Laravel application scaffolded with the core domain model in place. Four tables — carriers, devices, plans, and offers — with relationships and seed data.
 
-No API endpoints yet beyond a basic health check.
+The catalog can now be read through paginated API endpoints (`/api/carriers`, `/api/devices`, `/api/plans`, `/api/offers`). Write operations are not available yet.
 
 ## Stack
 
