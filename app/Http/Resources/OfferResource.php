@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class OfferResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'upfront_cost_cents' => $this->upfront_cost_cents,
+            'device_discount_cents' => $this->device_discount_cents,
+            'device' => new DeviceResource($this->whenLoaded('device')),
+            'plan' => new PlanResource($this->whenLoaded('plan')),
+        ];
+    }
+}
