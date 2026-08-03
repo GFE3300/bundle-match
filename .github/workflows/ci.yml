@@ -21,5 +21,11 @@ jobs:
       run: cp .env.example .env
     - name: Boot Sail containers
       run: vendor/bin/sail up -d
+    - name: Generate key
+      run: vendor/bin/sail artisan key:generate
+    - name: Run Tests
+      run: vendor/bin/sail artisan test
+    - name: Run Static Analysis (Larastan)
+      run: vendor/bin/sail bin phpstan analyse
     - name: Stop Sail
       run: vendor/bin/sail down
