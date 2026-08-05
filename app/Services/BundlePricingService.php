@@ -23,7 +23,12 @@ class BundlePricingService
             // but our Plan model has contract_months so we use it directly.
             $planCost = $offer->plan->monthly_price_cents * $offer->plan->contract_months;
             
-            return $deviceCost + $planCost;
+            $totalCost = $deviceCost + $planCost;
+
+            // Also persist it to the database for easy filtering and sorting
+            $offer->update(['calculated_total_cents' => $totalCost]);
+
+            return $totalCost;
         });
     }
 

@@ -12,10 +12,11 @@ class Offer extends Model
     use HasFactory;
 
     protected $fillable = [
-        'device_id',
         'plan_id',
+        'device_id',
         'upfront_cost_cents',
         'device_discount_cents',
+        'calculated_total_cents',
     ];
 
     public function device(): BelongsTo

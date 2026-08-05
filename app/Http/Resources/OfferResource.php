@@ -18,6 +18,7 @@ class OfferResource extends JsonResource
             'id' => $this->id,
             'upfront_cost_cents' => $this->upfront_cost_cents,
             'device_discount_cents' => $this->device_discount_cents,
+            'calculated_total_cents' => $this->calculated_total_cents,
             'device' => new DeviceResource($this->whenLoaded('device')),
             'plan' => new PlanResource($this->whenLoaded('plan')),
         ];
