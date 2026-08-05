@@ -10,7 +10,28 @@ Laravel application scaffolded with the core domain model in place. Four tables 
 
 The catalog can now be read through paginated API endpoints (`/api/carriers`, `/api/devices`, `/api/plans`, `/api/offers`).
 
-The core feature—bundle comparison—is available via `/api/bundles`, which returns combinations of devices and plans sorted by the lowest total calculated cost.
+The core feature—bundle comparison—is available via `/api/bundles`. It supports sorting and filtering combinations of devices and plans.
+
+### Comparison API
+
+The `GET /api/bundles` endpoint accepts the following query parameters:
+
+* `brand`: filter by device brand
+* `condition`: `new` or `refurbished`
+* `min_data_gb`: minimum plan data
+* `max_monthly_price_cents`: maximum monthly cost of the plan
+* `contract_months`: 12 or 24
+* `sort`: `total_cost`, `monthly_price`, `upfront_cost`
+* `direction`: `asc` or `desc`
+
+## Local Development
+
+1. Clone the repository
+2. Run `composer install`
+3. Copy `.env.example` to `.env` (ensure `WWWUSER` and `WWWGROUP` match your user ID if using Sail on Linux/WSL)
+4. Start the application via Laravel Sail: `./vendor/bin/sail up -d` (or `docker compose up -d`)
+5. Run migrations and seed the catalog: `sail artisan migrate:fresh --seed`
+6. Access the API at `http://localhost/api/bundles`
 
 ## Stack
 

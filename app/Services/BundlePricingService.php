@@ -17,11 +17,16 @@ class BundlePricingService
         $cacheKey = "offer_pricing:{$offer->id}:device_{$offer->device_id}:plan_{$offer->plan_id}";
 
         return Cache::rememberForever($cacheKey, function () use ($offer) {
+            /** @var \App\Models\Device $device */
+            $device = $offer->device;
+            /** @var \App\Models\Plan $plan */
+            $plan = $offer->plan;
+
             $deviceCost = max(0, $offer->upfront_cost_cents - $offer->device_discount_cents);
             
             // Note: In real life, plan months are typically retrieved from a relation,
             // but our Plan model has contract_months so we use it directly.
-            $planCost = $offer->plan->monthly_price_cents * $offer->plan->contract_months;
+            $planCost = $plan->monthly_price_cents * $plan->contract_months;
             
             $totalCost = $deviceCost + $planCost;
 
