@@ -27,7 +27,7 @@ class UpdateOfferPrice implements ShouldQueue
     {
         // Invalidate the old cache
         $pricingService->invalidateCostCache($this->offer);
-        
+
         // Recalculate and cache the new price
         $pricingService->calculateTotalCost($this->offer);
     }

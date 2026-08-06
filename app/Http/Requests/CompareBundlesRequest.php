@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CompareBundlesRequest extends FormRequest
@@ -17,7 +18,7 @@ class CompareBundlesRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -29,7 +30,7 @@ class CompareBundlesRequest extends FormRequest
             'contract_months' => ['nullable', 'integer', 'min:1'],
             'device_id' => ['nullable', 'integer', 'exists:devices,id'],
             'carrier_id' => ['nullable', 'integer', 'exists:carriers,id'],
-            
+
             // Safe sorting
             'sort' => ['nullable', 'string', 'in:total_cost,monthly_price,upfront_cost'],
             'direction' => ['nullable', 'string', 'in:asc,desc'],

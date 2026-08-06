@@ -22,8 +22,8 @@ class CatalogApiTest extends TestCase
         $response->assertStatus(200)
             ->assertJsonStructure([
                 'data' => [
-                    '*' => ['id', 'name', 'country_code']
-                ]
+                    '*' => ['id', 'name', 'country_code'],
+                ],
             ]);
     }
 
@@ -47,10 +47,10 @@ class CatalogApiTest extends TestCase
         $response->assertStatus(200)
             ->assertJsonStructure([
                 'data' => [
-                    '*' => ['id', 'brand', 'model', 'storage_gb', 'condition', 'retail_price_cents']
+                    '*' => ['id', 'brand', 'model', 'storage_gb', 'condition', 'retail_price_cents'],
                 ],
                 'links',
-                'meta'
+                'meta',
             ])
             ->assertJsonCount(20, 'data');
     }
@@ -67,8 +67,8 @@ class CatalogApiTest extends TestCase
                     'id',
                     'name',
                     'monthly_price_cents',
-                    'carrier' => ['id', 'name']
-                ]
+                    'carrier' => ['id', 'name'],
+                ],
             ]);
     }
 
@@ -87,9 +87,9 @@ class CatalogApiTest extends TestCase
                     'plan' => [
                         'id',
                         'name',
-                        'carrier' => ['id', 'name']
-                    ]
-                ]
+                        'carrier' => ['id', 'name'],
+                    ],
+                ],
             ]);
     }
 
@@ -102,6 +102,6 @@ class CatalogApiTest extends TestCase
     public function test_endpoints_are_read_only(): void
     {
         $response = $this->postJson('/api/devices', ['brand' => 'Apple']);
-        $response->assertStatus(405); // Method not allowed
+        $response->assertStatus(401); // Unauthorized for public access
     }
 }

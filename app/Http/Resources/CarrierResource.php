@@ -2,11 +2,12 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Carrier;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * @mixin \App\Models\Carrier
+ * @mixin Carrier
  */
 class CarrierResource extends JsonResource
 {

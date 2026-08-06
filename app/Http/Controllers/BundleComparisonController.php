@@ -6,7 +6,6 @@ use App\Http\Requests\CompareBundlesRequest;
 use App\Http\Resources\OfferResource;
 use App\Models\Offer;
 use App\Models\Plan;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class BundleComparisonController extends Controller

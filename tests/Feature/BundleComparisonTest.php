@@ -34,7 +34,7 @@ class BundleComparisonTest extends TestCase
         $device1 = Device::factory()->create();
         $carrier1 = Carrier::factory()->create();
         $plan1 = Plan::factory()->create(['carrier_id' => $carrier1->id]);
-        
+
         $offer1 = Offer::factory()->create(['device_id' => $device1->id, 'plan_id' => $plan1->id, 'calculated_total_cents' => 1000]);
         Offer::factory()->create(['calculated_total_cents' => 2000]);
 
@@ -53,7 +53,7 @@ class BundleComparisonTest extends TestCase
         $appleOffer = Offer::factory()->create(['device_id' => $appleDevice->id, 'calculated_total_cents' => 1000]);
         Offer::factory()->create(['device_id' => $samsungDevice->id, 'calculated_total_cents' => 2000]);
 
-        $response = $this->getJson("/api/bundles?brand=Apple");
+        $response = $this->getJson('/api/bundles?brand=Apple');
 
         $response->assertStatus(200)
             ->assertJsonCount(1, 'data')
@@ -68,7 +68,7 @@ class BundleComparisonTest extends TestCase
         Offer::factory()->create(['device_id' => $newDevice->id, 'calculated_total_cents' => 1000]);
         $refurbOffer = Offer::factory()->create(['device_id' => $refurbDevice->id, 'calculated_total_cents' => 2000]);
 
-        $response = $this->getJson("/api/bundles?condition=refurbished");
+        $response = $this->getJson('/api/bundles?condition=refurbished');
 
         $response->assertStatus(200)
             ->assertJsonCount(1, 'data')
@@ -83,7 +83,7 @@ class BundleComparisonTest extends TestCase
         Offer::factory()->create(['plan_id' => $plan10gb->id, 'calculated_total_cents' => 1000]);
         $offer20gb = Offer::factory()->create(['plan_id' => $plan20gb->id, 'calculated_total_cents' => 2000]);
 
-        $response = $this->getJson("/api/bundles?min_data_gb=15");
+        $response = $this->getJson('/api/bundles?min_data_gb=15');
 
         $response->assertStatus(200)
             ->assertJsonCount(1, 'data')
@@ -100,11 +100,11 @@ class BundleComparisonTest extends TestCase
         $offer20 = Offer::factory()->create(['plan_id' => $plan20->id, 'calculated_total_cents' => 1000]);
         Offer::factory()->create(['plan_id' => $plan25->id, 'calculated_total_cents' => 1000]);
 
-        $response = $this->getJson("/api/bundles?max_monthly_price_cents=2000");
+        $response = $this->getJson('/api/bundles?max_monthly_price_cents=2000');
 
         $response->assertStatus(200)
             ->assertJsonCount(2, 'data');
-            
+
         $ids = collect($response->json('data'))->pluck('id')->all();
         $this->assertContains($offer15->id, $ids);
         $this->assertContains($offer20->id, $ids);
@@ -118,7 +118,7 @@ class BundleComparisonTest extends TestCase
         $offer12 = Offer::factory()->create(['plan_id' => $plan12->id, 'calculated_total_cents' => 1000]);
         Offer::factory()->create(['plan_id' => $plan24->id, 'calculated_total_cents' => 2000]);
 
-        $response = $this->getJson("/api/bundles?contract_months=12");
+        $response = $this->getJson('/api/bundles?contract_months=12');
 
         $response->assertStatus(200)
             ->assertJsonCount(1, 'data')
@@ -129,14 +129,14 @@ class BundleComparisonTest extends TestCase
     {
         $device = Device::factory()->create(['brand' => 'Apple', 'condition' => 'new']);
         $plan = Plan::factory()->create(['data_gb' => 20, 'contract_months' => 24]);
-        
+
         $match = Offer::factory()->create(['device_id' => $device->id, 'plan_id' => $plan->id, 'calculated_total_cents' => 1000]);
-        
+
         // Mismatch on brand
         $device2 = Device::factory()->create(['brand' => 'Samsung', 'condition' => 'new']);
         Offer::factory()->create(['device_id' => $device2->id, 'plan_id' => $plan->id, 'calculated_total_cents' => 1000]);
 
-        $response = $this->getJson("/api/bundles?brand=Apple&min_data_gb=15&contract_months=24");
+        $response = $this->getJson('/api/bundles?brand=Apple&min_data_gb=15&contract_months=24');
 
         $response->assertStatus(200)
             ->assertJsonCount(1, 'data')
@@ -188,7 +188,7 @@ class BundleComparisonTest extends TestCase
         $response = $this->getJson('/api/bundles?max_monthly_price_cents=-100');
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['max_monthly_price_cents']);
-            
+
         // Invalid contract months
         $response = $this->getJson('/api/bundles?contract_months=0');
         $response->assertStatus(422)
@@ -209,14 +209,14 @@ class BundleComparisonTest extends TestCase
     public function test_empty_result_returns_valid_paginated_response(): void
     {
         Offer::factory()->create(['calculated_total_cents' => 1000]);
-        
+
         $response = $this->getJson('/api/bundles?brand=NonExistentBrand');
 
         $response->assertStatus(200)
             ->assertJsonStructure([
                 'data',
                 'links',
-                'meta'
+                'meta',
             ])
             ->assertJsonCount(0, 'data');
     }
@@ -227,12 +227,12 @@ class BundleComparisonTest extends TestCase
 
         // Using DB::getQueryLog() to verify eager loading
         \DB::enableQueryLog();
-        
+
         $response = $this->getJson('/api/bundles');
         $response->assertStatus(200);
 
         $queryCount = count(\DB::getQueryLog());
-        
+
         // 1 query for count (pagination)
         // 1 query for offers
         // 1 query for devices

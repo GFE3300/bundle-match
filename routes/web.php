@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
@@ -12,14 +12,14 @@ Route::get('/health', function () {
     try {
         DB::connection()->getPdo();
         $db = true;
-    } catch (\Exception $e) {
+    } catch (Exception $e) {
         $db = false;
     }
 
     try {
         Redis::connection()->ping();
         $redis = true;
-    } catch (\Exception $e) {
+    } catch (Exception $e) {
         $redis = false;
     }
 
