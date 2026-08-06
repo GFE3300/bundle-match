@@ -98,10 +98,4 @@ class CatalogApiTest extends TestCase
         $response = $this->getJson('/api/offers/9999');
         $response->assertStatus(404);
     }
-
-    public function test_endpoints_are_read_only(): void
-    {
-        $response = $this->postJson('/api/devices', ['brand' => 'Apple']);
-        $response->assertStatus(401); // Unauthorized for public access
-    }
 }

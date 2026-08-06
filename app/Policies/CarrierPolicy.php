@@ -7,28 +7,59 @@ use App\Models\User;
 
 class CarrierPolicy
 {
-    public function viewAny(?User $user): bool
+    /**
+     * Determine whether the user can view any models.
+     */
+    public function viewAny(User $user): bool
     {
-        return true;
+        return false;
     }
 
-    public function view(?User $user, Carrier $carrier): bool
+    /**
+     * Determine whether the user can view the model.
+     */
+    public function view(User $user, Carrier $carrier): bool
     {
-        return true;
+        return false;
     }
 
+    /**
+     * Determine whether the user can create models.
+     */
     public function create(User $user): bool
     {
         return $user->isAdmin();
     }
 
+    /**
+     * Determine whether the user can update the model.
+     */
     public function update(User $user, Carrier $carrier): bool
     {
         return $user->isAdmin();
     }
 
+    /**
+     * Determine whether the user can delete the model.
+     */
     public function delete(User $user, Carrier $carrier): bool
     {
         return $user->isAdmin();
+    }
+
+    /**
+     * Determine whether the user can restore the model.
+     */
+    public function restore(User $user, Carrier $carrier): bool
+    {
+        return false;
+    }
+
+    /**
+     * Determine whether the user can permanently delete the model.
+     */
+    public function forceDelete(User $user, Carrier $carrier): bool
+    {
+        return false;
     }
 }

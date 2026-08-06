@@ -31,7 +31,6 @@ class CarrierController extends Controller
     public function store(StoreCarrierRequest $request): CarrierResource
     {
         Gate::authorize('create', Carrier::class);
-
         $carrier = Carrier::create($request->validated());
 
         return new CarrierResource($carrier);
@@ -40,7 +39,6 @@ class CarrierController extends Controller
     public function update(UpdateCarrierRequest $request, Carrier $carrier): CarrierResource
     {
         Gate::authorize('update', $carrier);
-
         $carrier->update($request->validated());
 
         return new CarrierResource($carrier);
@@ -49,7 +47,6 @@ class CarrierController extends Controller
     public function destroy(Carrier $carrier): Response
     {
         Gate::authorize('delete', $carrier);
-
         $carrier->delete();
 
         return response()->noContent();

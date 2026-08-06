@@ -31,7 +31,6 @@ class PlanController extends Controller
     public function store(StorePlanRequest $request): PlanResource
     {
         Gate::authorize('create', Plan::class);
-
         $plan = Plan::create($request->validated());
 
         return new PlanResource($plan->load('carrier'));
@@ -40,7 +39,6 @@ class PlanController extends Controller
     public function update(UpdatePlanRequest $request, Plan $plan): PlanResource
     {
         Gate::authorize('update', $plan);
-
         $plan->update($request->validated());
 
         return new PlanResource($plan->load('carrier'));
@@ -49,7 +47,6 @@ class PlanController extends Controller
     public function destroy(Plan $plan): Response
     {
         Gate::authorize('delete', $plan);
-
         $plan->delete();
 
         return response()->noContent();

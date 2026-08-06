@@ -31,7 +31,6 @@ class DeviceController extends Controller
     public function store(StoreDeviceRequest $request): DeviceResource
     {
         Gate::authorize('create', Device::class);
-
         $device = Device::create($request->validated());
 
         return new DeviceResource($device);
@@ -40,7 +39,6 @@ class DeviceController extends Controller
     public function update(UpdateDeviceRequest $request, Device $device): DeviceResource
     {
         Gate::authorize('update', $device);
-
         $device->update($request->validated());
 
         return new DeviceResource($device);
@@ -49,7 +47,6 @@ class DeviceController extends Controller
     public function destroy(Device $device): Response
     {
         Gate::authorize('delete', $device);
-
         $device->delete();
 
         return response()->noContent();

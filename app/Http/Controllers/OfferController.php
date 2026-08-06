@@ -32,11 +32,7 @@ class OfferController extends Controller
     public function store(StoreOfferRequest $request, BundlePricingService $pricingService): OfferResource
     {
         Gate::authorize('create', Offer::class);
-
-        $validated = $request->validated();
-
-        $offer = Offer::create($validated);
-
+        $offer = Offer::create($request->validated());
         $pricingService->calculateTotalCost($offer);
 
         return new OfferResource($offer->load(['device', 'plan.carrier']));
@@ -45,11 +41,7 @@ class OfferController extends Controller
     public function update(UpdateOfferRequest $request, Offer $offer, BundlePricingService $pricingService): OfferResource
     {
         Gate::authorize('update', $offer);
-
-        $validated = $request->validated();
-
-        $offer->update($validated);
-
+        $offer->update($request->validated());
         $pricingService->invalidateCostCache($offer);
         $pricingService->calculateTotalCost($offer);
 
@@ -59,7 +51,6 @@ class OfferController extends Controller
     public function destroy(Offer $offer): Response
     {
         Gate::authorize('delete', $offer);
-
         $offer->delete();
 
         return response()->noContent();

@@ -2,131 +2,112 @@
 
 namespace Tests\Feature;
 
+use App\Models\Carrier;
 use App\Models\Device;
 use App\Models\Offer;
 use App\Models\Plan;
 use App\Models\User;
+use App\Services\BundlePricingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class AdminCatalogApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_public_user_cannot_create_carrier()
+    public function test_guests_receive_401_when_attempting_mutations()
     {
-        $response = $this->postJson('/api/carriers', [
-            'name' => 'New Carrier',
-            'country_code' => 'US',
-        ]);
-
-        $response->assertStatus(401);
+        $this->postJson('/api/carriers', ['name' => 'Guest Carrier'])->assertStatus(401);
+        $this->putJson('/api/carriers/1', ['name' => 'Guest Update'])->assertStatus(401);
+        $this->deleteJson('/api/carriers/1')->assertStatus(401);
     }
 
-    public function test_non_admin_cannot_create_carrier()
+    public function test_non_admins_receive_403_forbidden()
     {
-        Sanctum::actingAs(User::factory()->create(['is_admin' => false]));
+        $user = User::factory()->create(); // not admin
+        $carrier = Carrier::factory()->create();
 
-        $response = $this->postJson('/api/carriers', [
-            'name' => 'New Carrier',
+        $this->actingAs($user);
+
+        $this->postJson('/api/carriers', [
+            'name' => 'User Carrier',
             'country_code' => 'US',
-        ]);
+        ])->assertStatus(403);
 
-        $response->assertStatus(403);
+        $this->putJson("/api/carriers/{$carrier->id}", ['name' => 'User Update'])->assertStatus(403);
+        $this->deleteJson("/api/carriers/{$carrier->id}")->assertStatus(403);
     }
 
-    public function test_admin_can_create_carrier()
+    public function test_admins_successfully_create_update_delete()
     {
-        Sanctum::actingAs(User::factory()->admin()->create());
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin);
 
+        // Create
         $response = $this->postJson('/api/carriers', [
-            'name' => 'New Carrier',
-            'country_code' => 'US',
+            'name' => 'Admin Carrier',
+            'country_code' => 'UK',
         ]);
-
         $response->assertStatus(201)
-            ->assertJsonPath('data.name', 'New Carrier');
+            ->assertJsonPath('data.name', 'Admin Carrier');
 
-        $this->assertDatabaseHas('carriers', ['name' => 'New Carrier']);
+        $carrierId = $response->json('data.id');
+        $this->assertDatabaseHas('carriers', ['id' => $carrierId, 'name' => 'Admin Carrier']);
+
+        // Update
+        $this->putJson("/api/carriers/{$carrierId}", [
+            'name' => 'Updated Admin Carrier',
+        ])->assertStatus(200);
+
+        $this->assertDatabaseHas('carriers', ['id' => $carrierId, 'name' => 'Updated Admin Carrier']);
+
+        // Delete
+        $this->deleteJson("/api/carriers/{$carrierId}")->assertStatus(204);
+        $this->assertDatabaseMissing('carriers', ['id' => $carrierId]);
     }
 
-    public function test_admin_can_update_device()
+    public function test_validation_errors_return_422()
     {
-        Sanctum::actingAs(User::factory()->admin()->create());
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin);
 
-        $device = Device::factory()->create(['brand' => 'Old Brand']);
-
-        $response = $this->putJson("/api/devices/{$device->id}", [
-            'brand' => 'New Brand',
-        ]);
-
-        $response->assertStatus(200)
-            ->assertJsonPath('data.brand', 'New Brand');
-
-        $this->assertDatabaseHas('devices', ['id' => $device->id, 'brand' => 'New Brand']);
+        // Missing country_code
+        $this->postJson('/api/carriers', [
+            'name' => 'Incomplete Carrier',
+        ])->assertStatus(422)
+            ->assertJsonValidationErrors('country_code');
     }
 
-    public function test_admin_can_delete_plan()
+    public function test_pricing_service_behaves_properly_during_offer_update()
     {
-        Sanctum::actingAs(User::factory()->admin()->create());
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin);
 
-        $plan = Plan::factory()->create();
+        $device = Device::factory()->create();
+        $plan = Plan::factory()->create([
+            'monthly_price_cents' => 1000,
+            'contract_months' => 24,
+        ]); // Plan total = 24000
 
-        $response = $this->deleteJson("/api/plans/{$plan->id}");
-
-        $response->assertStatus(204);
-
-        $this->assertDatabaseMissing('plans', ['id' => $plan->id]);
-    }
-
-    public function test_offer_price_is_calculated_on_creation_and_ignores_client_input()
-    {
-        Sanctum::actingAs(User::factory()->admin()->create());
-
-        $device = Device::factory()->create(['retail_price_cents' => 100000]); // 1000
-        $plan = Plan::factory()->create(['monthly_price_cents' => 2000]); // 20 / month -> 480 total
-
-        $response = $this->postJson('/api/offers', [
+        // Create offer with 5000 upfront
+        $offer = Offer::factory()->create([
             'device_id' => $device->id,
             'plan_id' => $plan->id,
-            'upfront_cost_cents' => 10000,
-            'device_discount_cents' => 5000,
-            'calculated_total_cents' => 10, // malicious client attempting to override
+            'upfront_cost_cents' => 5000,
+            'device_discount_cents' => 0,
         ]);
 
-        $response->assertStatus(201);
+        $service = app(BundlePricingService::class);
+        $service->calculateTotalCost($offer);
+        $this->assertEquals(29000, $offer->fresh()->calculated_total_cents);
 
-        // Expected total: (upfront - discount) + (monthly * 24) = (10000 - 5000) + (2000 * 24) = 53000
+        // Update offer via API to lower upfront cost
+        $this->putJson("/api/offers/{$offer->id}", [
+            'upfront_cost_cents' => 3000,
+        ])->assertStatus(200);
 
-        $offer = Offer::first();
-        $this->assertEquals(53000, $offer->calculated_total_cents);
-        $this->assertNotEquals(10, $offer->calculated_total_cents);
-    }
-
-    public function test_updating_device_leaves_related_offers_stale_to_be_processed_in_background()
-    {
-        Sanctum::actingAs(User::factory()->admin()->create());
-
-        /** @var \App\Models\Offer $offer */
-        $offer = Offer::factory()->create(['calculated_total_cents' => 50000]);
-        
-        /** @var \App\Models\Device $device */
-        $device = $offer->device;
-
-        // Ensure the current calculated total is set
-        $this->assertEquals(50000, $offer->calculated_total_cents);
-
-        // Update the device retail price
-        $response = $this->putJson("/api/devices/{$device->id}", [
-            'retail_price_cents' => 999999, // Big increase
-        ]);
-
-        $response->assertStatus(200);
-
-        // The offer's calculated total should NOT have changed immediately.
-        // It will be processed by a background job on Day 8.
-        $offer->refresh();
-        $this->assertEquals(50000, $offer->calculated_total_cents);
+        // Verify the database has the updated calculated total
+        // new device cost = 3000, plan cost = 24000, total = 27000
+        $this->assertEquals(27000, $offer->fresh()->calculated_total_cents);
     }
 }

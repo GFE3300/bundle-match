@@ -8,9 +8,11 @@ Telecom pricing is a genuinely combinatorial problem. A single device can be pai
 
 Laravel application scaffolded with the core domain model in place. Four tables — carriers, devices, plans, and offers — with relationships and seed data.
 
-The catalog can now be read through paginated API endpoints (`/api/carriers`, `/api/devices`, `/api/plans`, `/api/offers`).
+The catalog can be read via paginated API endpoints (`GET /api/carriers`, `/api/devices`, `/api/plans`, `/api/offers`).
 
-The core feature—bundle comparison—is available via `/api/bundles`. It supports sorting and filtering combinations of devices and plans.
+The core feature—bundle comparison—is available via `GET /api/bundles`. It supports sorting and filtering combinations of devices and plans.
+
+Catalog mutations (`POST`, `PUT`, `DELETE` to the endpoints) require authentication. We use Laravel Sanctum for API tokens, and access is restricted exclusively to Admin users.
 
 ### Comparison API
 
