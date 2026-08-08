@@ -26,6 +26,11 @@ The `GET /api/bundles` endpoint accepts the following query parameters:
 * `sort`: `total_cost`, `monthly_price`, `upfront_cost`
 * `direction`: `asc` or `desc`
 
+#### Caching and Performance
+
+The bundle comparison results are aggressively cached in Redis for high performance.
+- The cache key is deterministically generated from all query parameters and pagination state, regardless of order.
+- Targeted invalidation is handled by Model Observers. If any catalog price or characteristic (device retail price, plan data gb, etc.) changes, the comparison caches are explicitly flushed without dropping unrelated calculation caches.
 ## Local Development
 
 1. Clone the repository
