@@ -6,3 +6,8 @@ use Illuminate\Support\Facades\Artisan;
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+use App\Jobs\RebuildOfferPriceIndex;
+use Illuminate\Support\Facades\Schedule;
+
+Schedule::job(new RebuildOfferPriceIndex)->dailyAt('02:00');
