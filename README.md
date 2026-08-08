@@ -31,6 +31,13 @@ The `GET /api/bundles` endpoint accepts the following query parameters:
 The bundle comparison results are aggressively cached in Redis for high performance.
 - The cache key is deterministically generated from all query parameters and pagination state, regardless of order.
 - Targeted invalidation is handled by Model Observers. If any catalog price or characteristic (device retail price, plan data gb, etc.) changes, the comparison caches are explicitly flushed without dropping unrelated calculation caches.
+#### Background Processing
+
+A nightly maintenance job (`RebuildOfferPriceIndex`) runs via Laravel's Scheduler to globally recalculate and refresh the denormalized Offer pricing indices across the entire catalog.
+- The job handles batch processing in chunks to stay within memory limits.
+- The job is dispatched onto the Redis queue; it requires a persistent worker process (`php artisan queue:work`) to consume the jobs. Note that defining the schedule does not start the worker.
+- The recalculation routine is strictly idempotent, guaranteeing correct database states and cache invalidations even if the job fails and is retried.
+
 ## Local Development
 
 1. Clone the repository
