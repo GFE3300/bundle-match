@@ -15,7 +15,7 @@ class BundleComparisonController extends Controller
     /**
      * Display a listing of the cheapest bundles.
      */
-    public function index(CompareBundlesRequest $request): AnonymousResourceCollection
+    public function index(CompareBundlesRequest $request): \Illuminate\Http\JsonResponse
     {
         $parameters = $request->validated();
         $parameters['page'] = $request->input('page', 1);
@@ -25,7 +25,7 @@ class BundleComparisonController extends Controller
         // Short TTL of 5 minutes as a safety net
         $ttl = 300;
 
-        $paginator = Cache::tags(['bundle-comparisons'])->remember($cacheKey, $ttl, function () use ($request) {
+        $cachedResponse = Cache::tags(['bundle-comparisons'])->remember($cacheKey, $ttl, function () use ($request) {
             $query = Offer::with(['device', 'plan.carrier'])
                 ->whereNotNull('calculated_total_cents');
 
@@ -89,9 +89,13 @@ class BundleComparisonController extends Controller
                 $query->orderBy('calculated_total_cents', $direction);
             }
 
-            return $query->paginate(20);
+            $paginator = $query->paginate(20);
+
+            // Resolve the resource collection to an array (this includes pagination links/meta)
+            $resource = OfferResource::collection($paginator);
+            return $resource->response()->getData(true);
         });
 
-        return OfferResource::collection($paginator);
+        return response()->json($cachedResponse);
     }
 }
