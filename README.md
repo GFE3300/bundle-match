@@ -1,5 +1,7 @@
 # BundleMatch
 
+[![CI](https://github.com/USERNAME/BundleMatch/actions/workflows/ci.yml/badge.svg)](https://github.com/USERNAME/BundleMatch/actions/workflows/ci.yml)
+
 A backend API that compares telecom bundles (devices, carrier plans, and contracts) to help users find the lowest total cost combination.
 
 Telecom pricing is a genuinely combinatorial problem. A single device can be paired with hundreds of plans across multiple carriers, each with different upfront costs, monthly fees, contract lengths, and data allowances. Finding the cheapest option is not obvious, and the math compounds quickly once you add discounts and device promotions. That's what this project is designed to compute.
