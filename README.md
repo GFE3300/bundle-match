@@ -1,6 +1,14 @@
 # BundleMatch
 
-[![CI](https://github.com/USERNAME/BundleMatch/actions/workflows/ci.yml/badge.svg)](https://github.com/USERNAME/BundleMatch/actions/workflows/ci.yml)
+[![CI](https://github.com/GFE3300/bundle-match/actions/workflows/ci.yml/badge.svg)](https://github.com/GFE3300/bundle-match/actions/workflows/ci.yml)
+[![Laravel](https://img.shields.io/badge/Laravel-13.x-FF2D20?logo=laravel&logoColor=white)](https://laravel.com)
+[![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)](https://www.php.net)
+[![MariaDB](https://img.shields.io/badge/MariaDB-Database-003545?logo=mariadb&logoColor=white)](https://mariadb.org)
+[![Redis](https://img.shields.io/badge/Redis-Cache%20%26%20Queue-DC382D?logo=redis&logoColor=white)](https://redis.io)
+[![Docker](https://img.shields.io/badge/Docker-Sail-2496ED?logo=docker&logoColor=white)](https://www.docker.com)
+[![Vite](https://img.shields.io/badge/Vite-Build%20Tool-646CFF?logo=vite&logoColor=white)](https://vite.dev)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-UI-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Laravel Sanctum](https://img.shields.io/badge/Laravel%20Sanctum-API%20Auth-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/docs/sanctum)
 
 A backend API that compares telecom bundles (devices, carrier plans, and contracts) to help users find the lowest total cost combination.
 
@@ -20,22 +28,25 @@ Catalog mutations (`POST`, `PUT`, `DELETE` to the endpoints) require authenticat
 
 The `GET /api/bundles` endpoint accepts the following query parameters:
 
-* `brand`: filter by device brand
-* `condition`: `new` or `refurbished`
-* `min_data_gb`: minimum plan data
-* `max_monthly_price_cents`: maximum monthly cost of the plan
-* `contract_months`: 12 or 24
-* `sort`: `total_cost`, `monthly_price`, `upfront_cost`
-* `direction`: `asc` or `desc`
+- `brand`: filter by device brand
+- `condition`: `new` or `refurbished`
+- `min_data_gb`: minimum plan data
+- `max_monthly_price_cents`: maximum monthly cost of the plan
+- `contract_months`: 12 or 24
+- `sort`: `total_cost`, `monthly_price`, `upfront_cost`
+- `direction`: `asc` or `desc`
 
 #### Caching and Performance
 
 The bundle comparison results are aggressively cached in Redis for high performance.
+
 - The cache key is deterministically generated from all query parameters and pagination state, regardless of order.
 - Targeted invalidation is handled by Model Observers. If any catalog price or characteristic (device retail price, plan data gb, etc.) changes, the comparison caches are explicitly flushed without dropping unrelated calculation caches.
+
 #### Background Processing
 
 A nightly maintenance job (`RebuildOfferPriceIndex`) runs via Laravel's Scheduler to globally recalculate and refresh the denormalized Offer pricing indices across the entire catalog.
+
 - The job handles batch processing in chunks to stay within memory limits.
 - The job is dispatched onto the Redis queue; it requires a persistent worker process (`php artisan queue:work`) to consume the jobs. Note that defining the schedule does not start the worker.
 - The recalculation routine is strictly idempotent, guaranteeing correct database states and cache invalidations even if the job fails and is retried.
@@ -71,7 +82,3 @@ php artisan key:generate
 # Run migrations and seed
 ./vendor/bin/sail artisan migrate --seed
 ```
-
-## Background
-
-I'm coming from Python and Django. I know what an ORM, a service layer, a migration, and a background job are — I just need to learn how Laravel expresses these concepts. That's the honest starting point.
