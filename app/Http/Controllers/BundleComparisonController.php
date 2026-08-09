@@ -7,7 +7,7 @@ use App\Http\Requests\CompareBundlesRequest;
 use App\Http\Resources\OfferResource;
 use App\Models\Offer;
 use App\Models\Plan;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
 
 class BundleComparisonController extends Controller
@@ -15,7 +15,7 @@ class BundleComparisonController extends Controller
     /**
      * Display a listing of the cheapest bundles.
      */
-    public function index(CompareBundlesRequest $request): \Illuminate\Http\JsonResponse
+    public function index(CompareBundlesRequest $request): JsonResponse
     {
         $parameters = $request->validated();
         $parameters['page'] = $request->input('page', 1);
@@ -93,6 +93,7 @@ class BundleComparisonController extends Controller
 
             // Resolve the resource collection to an array (this includes pagination links/meta)
             $resource = OfferResource::collection($paginator);
+
             return $resource->response()->getData(true);
         });
 
